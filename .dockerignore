@@ -4,3 +4,7 @@ docs
 vendor
 .git
 oauth2-proxy
+.env*
+*.key
+*.pem
+config/

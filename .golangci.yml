@@ -58,6 +58,42 @@ linters:
           - revive
         path: pkg/version/.*\.go$
         text: "var-naming: avoid package names that conflict with"
+      # Homelab fork: golangci-lint v2.14.0 (the first release that can load Go 1.27.5
+      # export data) bundles goconst v1.11.0 and gosec v2.29.0. They add checks that flag
+      # code inherited unchanged from upstream v7.15.6, which upstream lints with v2.11.4.
+      # Each exclusion is scoped by rule and path. Drop them when upstream adopts a
+      # golangci-lint release with Go 1.27 support (see AGENTS.md, "Retirada").
+      # goconst: repeated string literals in provider and option definitions (style only).
+      - linters:
+          - goconst
+        path: ^(providers|pkg/apis/options)/
+      # G704 (SSRF): the healthcheck URL always starts with http://127.0.0.1:<port>/.
+      - linters:
+          - gosec
+        path: ^cmd/healthcheck/main\.go$
+        text: "G704"
+      # G710 (open redirect): redirects that existed upstream; targets are derived from the
+      # request path or validated by the redirect validator.
+      - linters:
+          - gosec
+        path: ^(oauthproxy\.go|pkg/middleware/redirect_to_https\.go|pkg/upstream/proxy\.go)$
+        text: "G710"
+      # G124 (cookie attributes): Secure, HttpOnly and SameSite come from the cookie options;
+      # pkg/validation only builds a throwaway cookie to validate its name.
+      - linters:
+          - gosec
+        path: ^pkg/(cookies/cookies\.go|sessions/cookie/session_store\.go|validation/cookie\.go)$
+        text: "G124"
+      # G407 (hardcoded IV): false positive, the IV is filled from crypto/rand before use.
+      - linters:
+          - gosec
+        path: ^pkg/encryption/cipher\.go$
+        text: "G407"
+      # G402 (TLS InsecureSkipVerify): opt-in Redis option (insecure-skip-tls-verify).
+      - linters:
+          - gosec
+        path: ^pkg/sessions/redis/redis_store\.go$
+        text: "G402"
       - linters:
           - prealloc
         path: _test\.go

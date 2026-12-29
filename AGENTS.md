@@ -21,6 +21,20 @@ ni attestation en Quay (`SUP-04`).
    `trivy`, publicación en `ghcr.io/drzioner/oauth2-proxy` y attestation SLSA v1) + rebuild
    mensual automático y Dependabot.
 
+4. `GOLANGCILINT_VERSION` a `v2.14.0` en el `Makefile`: con Go `1.27.5`, `golangci-lint` `v2.11.4`
+   (y `v2.13.x`) fallan con `cannot decode export data ... greater than maximum supported version`.
+   La `v2.14.0` es la primera que lo carga (probado; `v2.15.0` y `v2.16.0` igual). Sus `goconst` y
+   `gosec` nuevos marcan 20 sitios heredados de upstream o del `healthcheck`, revisados uno a uno como
+   falsos positivos: se excluyen en `.golangci.yml` por linter, regla y ruta, sin tocar código Go.
+
+## Imagen y CI
+
+- `Continuous Integration` (`ci.yml`, heredado de upstream) ejecuta `make verify-generate`, `lint`,
+  `build` y `test`. Para reproducirlo en local, ejecuta esos mismos objetivos de `make`.
+- `Homelab hardened image` (`homelab-release.yml`) publica en GHCR en cada push a esta rama. Una imagen
+  nueva **no implica desplegar**: el homelab fija el digest en `~/homelab/identity/.env` y solo cambia
+  cuando el propietario lo decide (ver `~/homelab/identity/README.md`).
+
 ## Retirada
 
 Cuando el upstream publique una release sin CVEs `CRITICAL`/`HIGH` corregibles y con imagen
